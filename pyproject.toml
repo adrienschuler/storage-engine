@@ -1,12 +1,76 @@
 [project]
 name = "storage-engine"
 version = "0.1.0"
-description = "Designing Data-Intensive Applications Storage Engine Examples"
+description = "The storage engines of Designing Data-Intensive Applications, chapter 4"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = []
 
-[project.optional-dependencies]
+[tool.uv]
+package = false # run from the tree: uv never builds or installs the project
+
+[dependency-groups]
 dev = [
-    "pytest"
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "taplo>=0.9.3",
+    "ty>=1.2.0",
 ]
+
+[tool.ruff]
+target-version = "py315"
+line-length = 110
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "B",
+    "I",
+    "UP",
+    "SIM",
+    "RUF",
+    "ANN",
+    "TC",
+    "C4",
+    "N",
+    "A",
+    "PGH",
+    "PIE",
+    "PERF",
+    "RET",
+    "FLY",
+    "SLF",
+    "C901",
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
+    "PLW0603",
+    "PLW2901",
+    "D200",
+    "D201",
+    "D202",
+    "D204",
+    "D205",
+    "D206",
+    "D207",
+    "D208",
+    "D210",
+    "D211",
+    "D214",
+    "D300",
+    "D403",
+    "D404",
+    "D419",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"**/test_*.py" = ["D205", "ANN", "TC", "SLF"] # a test's types are its assertions, its units its own internals
+"**/conftest.py" = ["ANN"]
+
+[tool.pytest.ini_options]
+testpaths = ["storage_engine"]
+pythonpath = ["."] # not installed (tool.uv.package): tests import the package from the tree

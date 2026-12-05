@@ -1,0 +1,6 @@
+[formatting]
+indent_string = "    "
+column_width = 110
+align_comments = false
+array_auto_collapse = false
+array_auto_expand = false
