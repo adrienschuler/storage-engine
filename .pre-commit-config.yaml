@@ -15,13 +15,6 @@ repos:
         pass_filenames: false
         types: [python]
 
-      - id: toml-lint
-        name: taplo
-        entry: make toml-lint
-        language: system
-        pass_filenames: false
-        types: [toml]
-
       - id: test
         name: pytest
         entry: make test

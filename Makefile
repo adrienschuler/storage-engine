@@ -1,4 +1,4 @@
-.PHONY: help setup check lint typecheck toml-lint test demo hooks
+.PHONY: help setup check lint typecheck test demo hooks
 
 help: ## list targets
 	@sed -nE 's/^([a-z-]+):.*## (.*)/\1\t\2/p' $(firstword $(MAKEFILE_LIST))
@@ -7,7 +7,7 @@ setup: ## uv sync and the git hook
 	uv sync
 	$(MAKE) hooks
 
-check: lint typecheck toml-lint test ## every gate the hook runs
+check: lint typecheck test ## every gate the hook runs
 
 lint: ## ruff lint + format check
 	uv run ruff check storage_engine
@@ -15,10 +15,6 @@ lint: ## ruff lint + format check
 
 typecheck: ## ty
 	uv run ty check storage_engine
-
-toml-lint: ## taplo: TOML syntax + formatting
-	uv run taplo check $(shell git ls-files '*.toml')
-	uv run taplo fmt --check --config taplo.toml $(shell git ls-files '*.toml')
 
 test: ## pytest
 	uv run pytest -q

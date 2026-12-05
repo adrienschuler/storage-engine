@@ -14,7 +14,7 @@ Every engine exposes `put`, `get`, `delete` and `close`, and survives a crash be
 
 ```sh
 make setup   # uv sync, prek hook
-make check   # ruff, ty, taplo, pytest
+make check   # ruff, ty, pytest
 make demo    # the same workload through every engine
 ```
 

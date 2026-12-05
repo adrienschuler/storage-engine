@@ -13,7 +13,6 @@ package = false # run from the tree: uv never builds or installs the project
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
-    "taplo>=0.9.3",
     "ty>=1.2.0",
 ]
 
