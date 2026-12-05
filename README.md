@@ -57,6 +57,11 @@ flowchart TB
     meta -->|"after, one atomic write"| new[new root] --> a & b2["leaf B, copied and changed"]
 ```
 
-Simplifications: keys and values are strings stored as JSON lines; nodes hold at most `MAX_KEYS` keys
-instead of filling pages by bytes; compaction merges every segment at once; deleted B-tree pages are
-never merged or reused.
+Simplifications:
+
+- Keys and values are strings, encoded as JSON.
+- The hash index's log is never compacted, and LSM compaction merges every segment at once.
+- SSTables rebuild their sparse index and Bloom filter on open instead of storing them.
+- A full B-tree node splits into halves by key count, so a few large records can still overflow a page;
+  real B-trees move large values to overflow pages.
+- Underfull B-tree pages are never merged, and the copy-on-write tree never reuses the pages it replaces.

@@ -1,4 +1,9 @@
+from . import lsm
 from .lsm import LSMTree
+
+
+def _segments(directory):
+    return sorted(path.name for path in directory.glob("*.sst"))
 
 
 def _flushed(tree, *writes):
@@ -32,6 +37,16 @@ def test_compaction_drops_deleted_keys_from_disk(opened, tmp_path):
     _flushed(tree, ("paris", None))
     tree.compact()
     assert list(tree._segments[0]) == [("lyon", "69")]
+
+
+def test_compaction_removes_old_segments_oldest_first_each_durably(opened, tmp_path, monkeypatch):
+    tree = opened(LSMTree, tmp_path, compact_at=10)
+    _flushed(tree, ("paris", "75"))
+    _flushed(tree, ("paris", None))
+    synced = []
+    monkeypatch.setattr(lsm, "sync_directory", lambda directory: synced.append(_segments(directory)))
+    tree.compact()
+    assert synced == [["000001.sst", "000002.sst"], ["000002.sst"]]
 
 
 def test_a_flush_empties_the_memtable_log(opened, tmp_path):

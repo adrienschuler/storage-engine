@@ -1,7 +1,7 @@
 """The same workload through every engine: times, write amplification and the disk space left.
 
 Write amplification is the bytes an engine wrote to disk over the bytes an append-only log with no index
-writes for the same data.
+writes for the same data, checksums included.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import time
 from functools import partial
 from pathlib import Path
 
+from .appendlog import CHECKSUM
 from .btree import CopyOnWriteBTree, WalBTree
 from .hashindex import HashIndex
 from .lsm import LSMTree
@@ -30,7 +31,7 @@ WRITES = 5000  # each key overwritten five times on average
 def main() -> int:
     rng = random.Random(42)
     writes = [(f"user:{rng.randrange(KEYS):04}", f"{n:08}") for n in range(WRITES)]
-    logged = sum(len(json.dumps(write)) + 1 for write in writes)
+    logged = sum(len(json.dumps(write)) + CHECKSUM + 2 for write in writes)  # checksum, space, newline
     print(f"{WRITES} writes over {KEYS} keys, then {KEYS} reads\n")
     print(f"{'engine':<22}{'write ms':>10}{'read ms':>10}{'write amp':>11}{'disk KiB':>10}")
     for name, engine in ENGINES.items():

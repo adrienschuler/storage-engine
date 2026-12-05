@@ -68,9 +68,9 @@ class LSMTree:
             return
         merged = merge(*(_ranked(segment, -age) for age, segment in enumerate(self._segments)))
         compacted = self._write_table(_latest_live(merged))
-        for segment in self._segments:
+        for segment in self._segments:  # oldest first, so a crash leaves the newest and their tombstones
             segment.path.unlink()
-        sync_directory(self._directory)
+            sync_directory(self._directory)
         self._segments = [compacted]
 
     @property
