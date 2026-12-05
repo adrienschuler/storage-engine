@@ -18,6 +18,45 @@ make check   # ruff, ty, pytest
 make demo    # the same workload through every engine
 ```
 
+## Hash index
+
+```mermaid
+flowchart LR
+    put["put(key, value)"] -->|append| log[(data.log)]
+    put -->|"key → offset"| map{{hash map in memory}}
+    get["get(key)"] --> map -->|seek offset| log
+```
+
+## LSM-tree
+
+```mermaid
+flowchart LR
+    put["put / delete"] -->|append| wal[(memtable.log)]
+    put --> mem[memtable]
+    mem -->|"full: flush sorted, empty the log"| sst[("SSTable segments")]
+    sst -->|"at 4 segments: merge into one"| sst
+    get["get(key)"] --> mem -->|miss| bloom{{"Bloom filter, newest segment first"}}
+    bloom -->|maybe present| index["sparse index → one block"] --> sst
+```
+
+## B-tree with write-ahead log
+
+```mermaid
+flowchart LR
+    put["put / delete"] -->|"1. log the changed pages"| wal[(pages.wal)]
+    put -->|"2. overwrite them in place"| db[(pages.db)]
+    put -->|"3. empty the log"| wal
+    wal -.->|"on open: redo"| db
+```
+
+## Copy-on-write B-tree
+
+```mermaid
+flowchart TB
+    meta[meta page] -.->|before| old[old root] --> a[leaf A] & b[leaf B]
+    meta -->|"after, one atomic write"| new[new root] --> a & b2["leaf B, copied and changed"]
+```
+
 Simplifications: keys and values are strings stored as JSON lines; nodes hold at most `MAX_KEYS` keys
 instead of filling pages by bytes; compaction merges every segment at once; deleted B-tree pages are
 never merged or reused.
